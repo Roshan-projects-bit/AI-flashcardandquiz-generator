@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Results - {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<h4 class="mb-3">Results — {{ quiz.title }}</h4>
+
+<div class="alert alert-info">
+    Score: <strong>{{ score }} / {{ total }}</strong>
+    ({{ (score / total * 100) | round(1) if total else 0 }}%)
+</div>
+
+{% for r in results %}
+<div class="card mb-2 {{ 'border-success' if r.is_correct else 'border-danger' }}">
+    <div class="card-body">
+        <p class="mb-1"><strong>{{ loop.index }}. {{ r.question }}</strong></p>
+        <p class="mb-1">Your answer: <span class="{{ 'text-success' if r.is_correct else 'text-danger' }}">{{ r.submitted or '(blank)' }}</span></p>
+        {% if not r.is_correct %}
+        <p class="mb-0 text-muted">Correct answer: {{ r.correct_answer }}</p>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+
+<div class="mt-4 d-flex gap-2">
+    <a href="{{ url_for('quiz.take_quiz', quiz_id=quiz.id) }}" class="btn btn-primary">Retake Quiz</a>
+    <a href="{{ url_for('quiz.quiz_history', quiz_id=quiz.id) }}" class="btn btn-outline-secondary">View History</a>
+    <a href="{{ url_for('upload.document_detail', document_id=quiz.document_id) }}" class="btn btn-outline-secondary">Back to Document</a>
+</div>
+{% endblock %}

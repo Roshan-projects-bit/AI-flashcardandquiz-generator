@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}History - {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4>History — {{ quiz.title }}</h4>
+    <a href="{{ url_for('quiz.take_quiz', quiz_id=quiz.id) }}" class="btn btn-primary btn-sm">Retake Quiz</a>
+</div>
+
+{% if attempts %}
+<table class="table table-striped">
+    <thead>
+        <tr><th>#</th><th>Score</th><th>Percentage</th><th>Taken At</th></tr>
+    </thead>
+    <tbody>
+        {% for a in attempts %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ a.score }} / {{ a.total_questions }}</td>
+            <td>{{ (a.score / a.total_questions * 100) | round(1) if a.total_questions else 0 }}%</td>
+            <td>{{ a.taken_at|localtime('%Y-%m-%d %H:%M') }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="text-muted">No attempts yet.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ document.original_filename }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h3>{{ document.original_filename }}</h3>
+        <p class="text-muted mb-0">
+            {{ document.file_type|upper }} &middot; {{ document.chunks|length }} chunks &middot;
+            {{ document.full_text_length }} characters extracted &middot;
+            uploaded {{ document.uploaded_at|localtime('%Y-%m-%d %H:%M') }}
+        </p>
+    </div>
+    <form action="{{ url_for('upload.delete_document', document_id=document.id) }}" method="post"
+          onsubmit="return confirm('Delete this document and everything generated from it?');">
+        <button type="submit" class="btn btn-outline-danger btn-sm">Delete Document</button>
+    </form>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">🗂️ Flashcards</h5>
+                <p class="card-text text-muted">Definitions and verified question–answer cards from this document.</p>
+                <form action="{{ url_for('study.generate_flashcards_route', document_id=document.id) }}" method="post" data-loading="Generating flashcards…">
+                    <div class="d-flex gap-2 mb-3">
+                        <input type="number" name="count" value="8" min="1" max="30" class="form-control" style="max-width: 100px;">
+                        <button type="submit" class="btn btn-primary">Generate</button>
+                    </div>
+                </form>
+                <a href="{{ url_for('study.view_flashcards', document_id=document.id) }}" class="btn btn-outline-secondary btn-sm">Review Flashcards</a>
+                <a href="{{ url_for('study.export_flashcards', document_id=document.id) }}" class="btn btn-outline-secondary btn-sm">⬇ PowerPoint</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">📝 Quiz</h5>
+                <p class="card-text text-muted">Multiple-choice and True/False questions.</p>
+                <form action="{{ url_for('quiz.generate_quiz_route', document_id=document.id) }}" method="post" data-loading="Generating quiz…">
+                    <div class="mb-2">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" name="types" value="mcq" id="t1" checked>
+                            <label class="form-check-label" for="t1">Multiple choice</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" name="types" value="true_false" id="t2" checked>
+                            <label class="form-check-label" for="t2">True/False</label>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 align-items-center">
+                        <input type="number" name="per_type" value="4" min="1" max="15" class="form-control" style="max-width: 100px;">
+                        <span class="text-muted small">per type</span>
+                        <button type="submit" class="btn btn-success ms-auto">Generate Quiz</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if document.quizzes %}
+<h5 class="mt-5 mb-3">Your quizzes</h5>
+<div class="list-group">
+    {% for quiz in document.quizzes|sort(attribute='created_at', reverse=True) %}
+    <div class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+            <strong>{{ quiz.title }}</strong><br>
+            <small class="text-muted">{{ quiz.active_questions|length }} questions &middot; {{ quiz.attempts|length }} attempt(s) &middot; {{ quiz.created_at|localtime('%Y-%m-%d %H:%M') }}</small>
+        </div>
+        <div>
+            <a href="{{ url_for('quiz.take_quiz', quiz_id=quiz.id) }}" class="btn btn-sm btn-primary">Take / Retake</a>
+            <a href="{{ url_for('quiz.quiz_history', quiz_id=quiz.id) }}" class="btn btn-sm btn-outline-secondary">History</a>
+            <a href="{{ url_for('quiz.export_quiz', quiz_id=quiz.id) }}" class="btn btn-sm btn-outline-secondary">⬇ PowerPoint</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

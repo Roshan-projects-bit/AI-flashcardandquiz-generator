@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+database/app.db
+uploads/*
+!uploads/.gitkeep
+ml_models/flan_t5_qg_finetuned/
+.env
+checkpoints/

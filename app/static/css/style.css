@@ -1,0 +1,53 @@
+/* style.css - small custom touches on top of Bootstrap */
+
+body {
+    background-color: #f7f8fa;
+}
+
+/* Flip-card effect for flashcards */
+.flip-card {
+    background-color: transparent;
+    height: 180px;
+    perspective: 1000px;
+    cursor: pointer;
+}
+
+.flip-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.5s;
+    transform-style: preserve-3d;
+}
+
+.flip-card.flipped .flip-card-inner {
+    transform: rotateY(180deg);
+}
+
+.flip-card-front, .flip-card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+
+.flip-card-back {
+    transform: rotateY(180deg);
+}
+
+/* Taller flashcards; long answers scroll instead of overflowing */
+.flip-card { height: 240px; }
+.card-scroll { max-height: 200px; overflow-y: auto; padding: 0.25rem 0.5rem; }
+
+/* Full-screen "working" overlay shown while the model generates */
+#loading-overlay {
+    position: fixed; inset: 0; background: rgba(20, 26, 40, 0.75);
+    display: none; align-items: center; justify-content: center; z-index: 2000;
+    color: #fff; text-align: center;
+}
+#loading-overlay.show { display: flex; }
+
+/* Login / register cards */
+.auth-card { margin-top: 2rem; border: 0; border-radius: 0.75rem; }

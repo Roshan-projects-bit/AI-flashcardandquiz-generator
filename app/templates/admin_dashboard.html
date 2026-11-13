@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Admin - Users{% endblock %}
+
+{% block content %}
+<h3 class="mb-4">🛡️ Admin Panel</h3>
+
+<div class="row g-3 mb-4">
+    {% for label, value in [("Users", totals.users), ("Documents", totals.documents), ("Flashcards", totals.flashcards), ("Quizzes", totals.quizzes), ("Quiz attempts", totals.attempts)] %}
+    <div class="col-6 col-md">
+        <div class="card text-center shadow-sm h-100">
+            <div class="card-body py-3">
+                <div class="fs-3 fw-bold">{{ value }}</div>
+                <div class="text-muted small">{{ label }}</div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0">All users</h5>
+    <form method="get" class="d-flex gap-2">
+        <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search username or email">
+        <button class="btn btn-sm btn-outline-primary" type="submit">Search</button>
+        {% if q %}<a href="{{ url_for('admin.dashboard') }}" class="btn btn-sm btn-outline-secondary">Clear</a>{% endif %}
+    </form>
+</div>
+
+{% if rows %}
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+    <thead>
+        <tr><th>#</th><th>Username</th><th>Email</th><th>Joined</th><th>Documents</th><th>Quiz attempts</th><th>Avg score</th><th></th></tr>
+    </thead>
+    <tbody>
+        {% for r in rows %}
+        <tr>
+            <td>{{ r.user.id }}</td>
+            <td>{{ r.user.username }}{% if r.user.is_admin %} <span class="badge bg-warning text-dark">admin</span>{% endif %}</td>
+            <td>{{ r.user.email }}</td>
+            <td>{{ r.user.created_at|localtime('%Y-%m-%d') }}</td>
+            <td>{{ r.documents }}</td>
+            <td>{{ r.attempts }}</td>
+            <td>{% if r.attempts %}{{ r.avg_pct | round(1) }}%{% else %}-{% endif %}</td>
+            <td class="text-end"><a href="{{ url_for('admin.user_detail', user_id=r.user.id) }}" class="btn btn-sm btn-primary">View</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<p class="text-muted">No users found.</p>
+{% endif %}
+{% endblock %}
