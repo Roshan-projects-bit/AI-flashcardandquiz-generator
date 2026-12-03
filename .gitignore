@@ -8,3 +8,17 @@ uploads/*
 ml_models/flan_t5_qg_finetuned/
 .env
 checkpoints/
+
+
+# Terraform local files and state
+**/.terraform/*
+**/*.tfstate
+**/*.tfstate.*
+**/terraform.tfvars
+**/terraform.tfvars.json
+
+# Environment secrets
+.env
+.env.*
+
+

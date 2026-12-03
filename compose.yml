@@ -1,0 +1,22 @@
+﻿services:
+  web:
+    image: ai-flashcard-quiz:1.0
+    ports:
+      - "5000:5000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY must be set in .env}
+      FLASK_DEBUG: "0"
+      HF_HOME: /home/appuser/.cache/huggingface
+    volumes:
+      - ai_flashcard_db:/app/database
+      - ai_flashcard_uploads:/app/uploads
+      - ai_flashcard_models:/home/appuser/.cache/huggingface
+    restart: unless-stopped
+
+volumes:
+  ai_flashcard_db:
+    external: true
+  ai_flashcard_uploads:
+    external: true
+  ai_flashcard_models:
+    external: true
