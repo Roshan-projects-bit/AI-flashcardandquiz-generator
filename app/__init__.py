@@ -7,7 +7,7 @@ Using the factory pattern (instead of a single global `app`) is the
 standard, testable way to structure a Flask project.
 """
 
-from flask import Flask
+from flask import Flask, jsonify
 
 from app.config import Config, ensure_directories
 from app.extensions import db, login_manager
@@ -16,6 +16,10 @@ from app.extensions import db, login_manager
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
+
+    @app.route("/health")
+    def health():
+        return jsonify({"status": "healthy"}), 200
 
     ensure_directories()
 
